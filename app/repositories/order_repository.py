@@ -21,4 +21,14 @@ class OrderRepository:
             self.db.add(new_detail)
         self.db.flush()
         return order
+
+    def get_orders(self) -> list[Order]:
+        return(
+            self.db.query(Order)
+            .options(joinedload(Order.user))
+            .options(joinedload(Order.details).joinedload(OrderDetail.product))
+            .options(joinedload(Order.payment_method))
+            .options(joinedload(Order.status_history))
+            .all()
+        )
         

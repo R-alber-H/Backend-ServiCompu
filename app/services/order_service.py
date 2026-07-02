@@ -9,7 +9,7 @@ from app.schemas.order import  OrderDetailInterno, OrderRequest
 from app.services.user_service import UserService
 
 
-class Orderservice():
+class OrderService():
     
     def __init__(self, repo_order:OrderRepository, repo_inventory : InventoryRepository, repo_product : ProductRepository, user_service : UserService, repo_status :OrderStatusRepository):
         
@@ -65,6 +65,8 @@ class Orderservice():
             return order
         except Exception:
             self.repo_order.db.rollback()
-            raise   
-                  
+            raise 
+          
+    def get_orders(self):
+        return self.repo_order.get_orders()             
             
