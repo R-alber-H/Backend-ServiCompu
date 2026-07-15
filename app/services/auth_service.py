@@ -30,11 +30,11 @@ class AuthService():
         new_otp_code = OtpCode(
             email = user_email,
             code = codigo,
-            expires_at = datetime.now(timezone.utc)+ timedelta(minutes=10)
+            expires_at = datetime.now(timezone.utc)+ timedelta(minutes=120) #----recuerda solo le pusimos para porder hacer el frontend---
         )
         self.repo_otp.create(new_otp_code)
         print(f"OTP generado: {codigo}")
-        # email.send_otp_email(user_email,codigo)
+        # email.send_otp_email(user_email,codigo) -----descomentar para la presentacio-----
         return {"message": "Código enviado a tu correo"}
         
     def verify_otp(self,codigo:str,user_email:str):
