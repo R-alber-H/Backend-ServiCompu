@@ -45,6 +45,7 @@ class ProductResponse(BaseModel):
 class OrderDetailResponse(BaseModel):
     product : ProductResponse
     quantity : int
+    unit_price: float
     model_config = ConfigDict(from_attributes=True)
 
 class PaymentMethodResponse(BaseModel):

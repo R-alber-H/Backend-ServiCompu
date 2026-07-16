@@ -2,8 +2,7 @@ from fastapi import  APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.repositories.payment_method_repository import PaymentMethodRepository
-from app.schemas.order import PaymentMethodResponse
-from app.schemas.payment_method import PaymentMethodCreate
+from app.schemas.payment_method import PaymentMethodCreate,PaymentMethodResponse
 from app.services.payment_method_service import PaymentMethodService
 from app.utils.dependencies import require_admin, require_staff
 
