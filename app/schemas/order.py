@@ -1,5 +1,7 @@
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr
 from typing import Optional
+from typing import Literal
 
 class CustomerCreate(BaseModel):
     name: str
@@ -54,6 +56,7 @@ class PaymentMethodResponse(BaseModel):
 
 class StatusHistoryResponse(BaseModel):
     state : str
+    create_at: datetime
     model_config = ConfigDict(from_attributes=True)
     
 class OrderResponse(BaseModel):
@@ -66,3 +69,14 @@ class OrderResponse(BaseModel):
     payment_method : PaymentMethodResponse
     status_history : list[StatusHistoryResponse]
     model_config = ConfigDict(from_attributes=True)
+
+class OrderStatusUpdate(BaseModel):
+    new_state: Literal["Enviado", "Entregado", "Cancelado"]
+    
+class OrderStatusResponse(BaseModel):
+    order_id: int
+    state: str
+    create_at: datetime
+
+    class Config:
+        from_attributes = True

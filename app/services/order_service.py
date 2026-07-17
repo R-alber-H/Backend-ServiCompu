@@ -7,7 +7,7 @@ from app.repositories.product_repository import ProductRepository
 from app.repositories.user_repositorry import UserRepository
 from app.schemas.order import  OrderDetailInterno, OrderRequest
 from app.services.user_service import UserService
-
+from app.core.order_states import VALID_TRANSITIONS
 
 class OrderService():
     
@@ -69,4 +69,29 @@ class OrderService():
           
     def get_orders(self):
         return self.repo_order.get_orders()             
-            
+    
+    def change_order_status(self, order_id: int, new_state: str):
+        try:
+            order = self.repo_order.order_by_id(order_id)
+            if not order:
+                raise ValueError("Pedido no encontrado")
+
+            latest_status = self.repo_status.get_latest_status(order_id)
+            current_state = latest_status.state
+
+            if new_state not in VALID_TRANSITIONS.get(current_state, []):
+                raise ValueError(f"No se puede pasar de {current_state} a {new_state}")
+
+            if new_state == "Cancelado":
+                for detail in order.details:
+                    inventory = self.repo_inventory.get_by_product_id(detail.product_id)
+                    self.repo_inventory.increase_stock(inventory, detail.quantity)
+
+            new_status = OrderStatusHistory(order_id=order_id, state=new_state)
+            self.repo_status.create_status_history(new_status)
+
+            self.repo_order.db.commit()
+            return new_status
+        except Exception:
+            self.repo_order.db.rollback()
+            raise        

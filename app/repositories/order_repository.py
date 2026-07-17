@@ -31,4 +31,10 @@ class OrderRepository:
             .options(joinedload(Order.status_history))
             .all()
         )
-        
+    
+    def order_by_id(self,id : int) -> Order | None:
+        return(
+            self.db.query(Order)
+            .filter(Order.id == id)
+            .first()
+        )

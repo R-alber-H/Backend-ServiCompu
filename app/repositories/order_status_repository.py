@@ -9,3 +9,11 @@ class OrderStatusRepository:
         self.db.add(order_status)
         self.db.flush()
         return order_status
+    
+    def get_latest_status(self, order_id):
+        return (
+            self.db.query(OrderStatusHistory)
+            .filter(OrderStatusHistory.order_id == order_id)
+            .order_by(OrderStatusHistory.create_at.desc())
+            .first()
+        )
