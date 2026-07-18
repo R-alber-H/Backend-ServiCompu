@@ -3,7 +3,7 @@ from app.repositories.product_repository import ProductRepository
 from app.schemas.product import ProductCreate, ProductUpdate
 
 class ProductService():
-    def __init__(self,repo_product:ProductRepository):
+    def __init__(self, repo_product: ProductRepository):
         self.repo_product = repo_product
         
     def create_product(self,product:ProductCreate):
@@ -20,8 +20,8 @@ class ProductService():
                 supplier_id = product.supplier_id
             )
             productoCreate =self.repo_product.create_product(new_product,product.initial_stock,product.category_ids)
-            self.db.commit()
-            self.db.refresh(productoCreate)
+            self.repo_product.db.commit()
+            self.repo_product.db.refresh(productoCreate)
             return productoCreate
         except Exception:
             self.repo_product.db.rollback()
