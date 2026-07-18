@@ -7,18 +7,25 @@ class ProductService():
         self.repo_product = repo_product
         
     def create_product(self,product:ProductCreate):
-        exists_product = self.repo_product.get_by_name(product.name)
-        if exists_product:
-            raise ValueError("El producto ya esta registrado")
-        new_product = Product(
-            name = product.name,
-            price = product.price,
-            img_url = product.img_url,
-            description = product.description,
-            brand_id = product.brand_id,
-            supplier_id = product.supplier_id
-        )
-        return self.repo_product.create_product(new_product,product.initial_stock,product.category_ids)
+        try:
+            exists_product = self.repo_product.get_by_name(product.name)
+            if exists_product:
+                raise ValueError("El producto ya esta registrado")
+            new_product = Product(
+                name = product.name,
+                price = product.price,
+                img_url = product.img_url,
+                description = product.description,
+                brand_id = product.brand_id,
+                supplier_id = product.supplier_id
+            )
+            productoCreate =self.repo_product.create_product(new_product,product.initial_stock,product.category_ids)
+            self.db.commit()
+            self.db.refresh(productoCreate)
+            return productoCreate
+        except Exception:
+            self.repo_product.db.rollback()
+            raise
     
     def get_all(self):
         return self.repo_product.get_all()
