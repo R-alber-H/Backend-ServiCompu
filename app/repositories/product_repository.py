@@ -21,8 +21,9 @@ class ProductRepository:
                 category_id = category_id
             )
             self.db.add(new_product_category)
-        self.db.commit()
-        self.db.refresh(product)
+        self.db.flush()
+        # self.db.commit()
+        # self.db.refresh(product)
         return product
     
     def get_all(self) -> list[Product]:

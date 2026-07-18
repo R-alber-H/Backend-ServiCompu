@@ -18,7 +18,10 @@ class UserService():
             email = user.email,
             role_id = user.role_id
         )
-        return self.repo.create(new_user)
+        user_created = self.repo.create(new_user)
+        self.repo.db.commit()
+        self.repo.db.refresh(user_created)
+        return user_created
     
     def create_customer(self,user:CustomerCreate):
         user_exits = self.repo.get_by_dni(user.dni)
@@ -32,7 +35,24 @@ class UserService():
             email = user.email,
             role_id = role.id
         )
-        return self.repo.create(new_user)
+        customer_created = self.repo.create(new_user)
+        self.repo.db.commit()
+        self.repo.db.refresh(customer_created)
+        return customer_created
+    
+    def get_or_create_customer(self,user:CustomerCreate):
+        user_exits = self.repo.get_by_dni(user.dni)
+        if not user_exits:
+            role = self.repo_role.get_by_name("cliente")
+            new_user = User(
+                name = user.name,
+                dni = user.dni,
+                phone = user.phone,
+                email = user.email,
+                role_id = role.id
+            )
+            return self.repo.create(new_user)
+        return user_exits
     
     def get_all(self):
         return self.repo.get_all()
